@@ -1,0 +1,29 @@
+# Snyk policy file para target-project/
+# Este proyecto ES el target que Snyk debe analizar.
+# (El .snyk de la raíz del repo excluye todo lo que no sea este directorio.)
+
+version: v1.22.1
+
+ignore:
+  - id: SNYK-JS-LODASH-590103
+    reason: "Mitigado por WAF + scope limitado. Migración programada en Q3 2026."
+    expires: 2026-12-31T00:00:00.000Z
+    created: 2026-01-15T00:00:00.000Z
+
+patch:
+  - id: SNYK-JS-JSYAML-1739952
+    reason: "Patch trivial sin breaking changes"
+
+severity-threshold:
+  - medium
+
+exclude:
+  - "**/*.md"
+  - "**/node_modules/**/.bin/**"
+  - "**/__pycache__/**"
+
+tags:
+  - devsecops-dashboard
+  - target-project
+  - demo
+  - exposure

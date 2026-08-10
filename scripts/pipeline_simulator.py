@@ -420,7 +420,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--phase", help="Ejecutar solo una fase (plan|code|build|test|release|deploy|operate)")
     ap.add_argument("--json", action="store_true", help="Salida JSON para integración")
-    ap.add_argument("--quiet", action="store_true", help="Salida mínima")
+    ap.add_argument("--quiet", action="store_true", help="Salida mínima (solo resumen final)")
     args = ap.parse_args()
 
     snyk_ok = snyk_available()
@@ -442,7 +442,7 @@ def main() -> int:
             return 1
 
     for p in phases:
-        r = p(silent=args.json)
+        r = p(silent=args.json or args.quiet)
         results.append(r)
         if not args.json and not args.quiet:
             print_phase_summary(r)
@@ -470,6 +470,10 @@ def main() -> int:
 
     if args.json:
         print(json.dumps(summary, indent=2, default=str))
+    elif args.quiet:
+        # Solo una línea con el resumen clave
+        mode_str = "REAL" if snyk_auth else "SIMULATED"
+        print(f"[{mode_str}] Fases:{len(results)} Findings:{total_findings} Blocked:{total_blocked} Artifact:{out_file.relative_to(ROOT)}")
     else:
         print()
         print(bold(cyan("═" * 72)))

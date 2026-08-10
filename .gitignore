@@ -10,11 +10,8 @@ env/
 ENV/
 .pytest_cache/
 
-# Node
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
+# Node (del target-project)
+target-project/node_modules/
 
 # Secrets / environment
 .env
@@ -30,11 +27,13 @@ build/
 *.egg-info/
 
 # IDE
-.vscode/
 .idea/
 *.swp
 *.swo
 .DS_Store
+# Nota: .vscode/ SÍ se sube al repo (configuración del workspace para Snyk)
+# Pero sus subcarpetas de caché no:
+.vscode/.cache/
 
 # Runtime / generated data
 data/pipeline-runs/*.json

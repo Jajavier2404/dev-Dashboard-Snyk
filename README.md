@@ -188,20 +188,38 @@ El dashboard arranca en **modo demo** con datos sintéticos basados en CVEs púb
 
 ### 5.2 Activar Snyk real (datos en vivo)
 
+> ⚠️ **Snyk es un servicio cloud. La autenticación es OBLIGATORIA para escaneos reales.** Sin token, ningún escaneo de Snyk funciona (es por diseño).
+
 ```bash
 # 1. Instalar Snyk CLI
 ./scripts/install-snyk.sh
 # o manualmente:
 npm install -g snyk
 
-# 2. Autenticar
+# 2. Autenticar (necesitas cuenta en https://snyk.io — gratuita)
 snyk auth
+# → te abrirá el navegador para vincular tu cuenta y obtener el token
 
-# 3. Reiniciar
+# 3. Verificar autenticación
+snyk whoami    # debe mostrar tu email/org
+
+# 4. Instalar deps en target-project (si no lo hiciste)
+cd target-project
+npm install
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cd ..
+
+# 5. Reiniciar dashboard
 ./start.sh
 ```
 
 Cuando Snyk CLI está autenticado, el badge superior cambia a **"Snyk CLI · Datos en vivo"** y el dashboard ejecuta `snyk test` real sobre `target-project/`.
+
+**Alternativa con variable de entorno** (ideal para CI/CD):
+```bash
+export SNYK_TOKEN="<tu-token-de-https://app.snyk.io/account>"
+```
 
 ### 5.3 Simular el pipeline completo
 
@@ -230,6 +248,61 @@ Esto ejecuta cada fase del SDLC (Plan → Operate) y muestra qué herramientas s
 2. En **Settings → CI/CD → Variables**, agrega `SNYK_TOKEN` (Masked + Protected).
 3. El pipeline corre automáticamente.
 
+### 5.5 Plugin de Snyk en VS Code — Estructura del workspace
+
+> ⚠️ **Si viste el error "Failed to get dependencies for all 3 potential projects" en el plugin de VS Code**, esto se debe a que Snyk intenta escanear **todos los `package.json` y `requirements.txt`** desde la raíz del workspace, incluyendo los del dashboard (`backend/requirements.txt`). El proyecto ya está configurado para resolver esto.
+
+**Cómo está configurado el workspace:**
+
+1. **`.vscode/settings.json`** le dice al plugin de Snyk que escanee **solo `target-project/`**:
+   ```json
+   "snyk.scan.implicitProjectFolder": "target-project"
+   ```
+
+2. **`target-project/` es un proyecto Snyk autocontenido:**
+   - Tiene su propio `node_modules/` instalado (`npm install`)
+   - Tiene su propio `.venv/` con deps Python (`pip install -r requirements.txt`)
+   - Tiene su propio `.snyk` con policies
+
+3. **El `backend/` y `frontend/` NO son targets de Snyk:**
+   - `backend/` es el código del propio dashboard (herramienta de visualización)
+   - `frontend/` es HTML/CSS/JS estático (sin deps externas)
+   - El `.snyk` raíz excluye explícitamente estos directorios
+
+**Qué hacer si abres el workspace desde la raíz:**
+
+```bash
+# 1. Instalar deps del target (una sola vez)
+cd target-project
+npm install
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# 2. Autenticar Snyk (NECESARIO para que el plugin funcione)
+snyk auth
+# → te pedirá ir a https://app.snyk.io/account a copiar el token
+
+# 3. Reiniciar VS Code → el plugin detectará target-project/
+```
+
+**¿Por qué Snyk pide autenticación?**
+
+Snyk es un servicio cloud. Para detectar vulnerabilidades consulta su **base de datos de vulnerabilidades** (que cruza NVD, GitHub Security Advisories, CVEs, etc.). Sin autenticación, **ningún escaneo de Snyk puede funcionar** — esto es por diseño, no un bug.
+
+Si no quieres/ puedes autenticarte:
+- Usa el **modo demo del dashboard** (datos sintéticos realistas)
+- Usa el **pipeline simulator** (`scripts/pipeline_simulator.py`)
+- Para la exposición, ambos son suficientes y no requieren credenciales
+
+**Configuración manual del plugin de VS Code** (si la del workspace no se aplica):
+
+1. Abre VS Code en la raíz del repo
+2. Click en el icono de Snyk en la barra lateral
+3. Click en �️ (settings) del panel de Snyk
+4. Busca "**Snyk: Scan Implicity Project Folder**" y configúralo a: `target-project`
+5. Busca "**Snyk: Severity Threshold**" y configúralo a: `medium`
+6. El plugin ahora solo escaneará `target-project/`
+
 ---
 
 ## 📊 6. Estructura del proyecto
@@ -238,14 +311,20 @@ Esto ejecuta cada fase del SDLC (Plan → Operate) y muestra qué herramientas s
 devsecops-dashboard/
 ├── backend/
 │   ├── main.py                 # API FastAPI + servicio Snyk
-│   └── requirements.txt
+│   └── requirements.txt        # NO escaneado por Snyk (es el dashboard, no target)
 ├── frontend/
 │   ├── index.html              # Dashboard
 │   ├── styles.css              # Estética dark + glassmorphism
 │   └── app.js                  # Lógica + Chart.js
-├── target-project/             # Proyecto demo (deps con CVEs reales)
-│   ├── package.json
-│   └── requirements.txt
+├── target-project/             # ⭐ Proyecto Snyk (autocontenido)
+│   ├── package.json            # Deps JS con CVEs (npm install requerido)
+│   ├── requirements.txt        # Deps Python con CVEs (pip install requerido)
+│   ├── node_modules/           # Instalado
+│   ├── .venv/                  # Instalado
+│   ├── .snyk                   # Policy específica
+│   └── README.md               # Explica qué escanea Snyk aquí
+├── .vscode/
+│   └── settings.json           # ⭐ Configura el plugin para escanear solo target-project/
 ├── scripts/
 │   ├── pipeline_simulator.py   # ⭐ Simulador del pipeline Shift-Left
 │   └── install-snyk.sh         # Instalador automático de Snyk CLI

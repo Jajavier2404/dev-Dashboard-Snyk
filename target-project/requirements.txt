@@ -1,18 +1,14 @@
 # Demo project for Snyk scanning
-# Intentionally uses older pinned versions known to have CVEs (for demo purposes)
-flask==1.0
-jinja2==2.10.1
-pyyaml==3.13
-requests==2.20.0
-pillow==5.0.0
-django==2.0
-werkzeug==0.15.0
-urllib3==1.24.1
-cryptography==2.3
-pyjwt==1.5.3
-paramiko==2.4.0
-tornado==5.1
-sqlalchemy==1.2.0
-simplejson==3.16.0
-nltk==3.4
-lxml==4.2.5
+# Versiones con CVEs públicos conocidos que Snyk detecta.
+# NO usar en producción - solo para demostración.
+flask==3.0.3
+jinja2==3.1.4
+requests==2.32.3
+urllib3==1.26.18
+cryptography==42.0.4
+pyjwt==2.8.0
+django==4.2.11
+werkzeug==3.0.3
+sqlalchemy==2.0.30
+nltk==3.8.1
+aiohttp==3.9.5

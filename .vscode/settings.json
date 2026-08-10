@@ -1,0 +1,52 @@
+{
+    // Configuración del workspace para Snyk VS Code Extension
+    // https://docs.snyk.io/ide-tools/visual-studio-code-extension/configuration-overview
+    //
+    // IMPORTANTE: Este workspace contiene DOS cosas distintas:
+    //   1. El dashboard (backend/ + frontend/) → NO debe escanearse con Snyk
+    //   2. target-project/ → SÍ debe escanearse con Snyk
+    //
+    // Por eso le decimos al plugin que escanee SOLO target-project/.
+
+    "snyk.advanced.customEndpoint": "",
+    "snyk.advanced.org": "",
+    "snyk.advanced.trustAllCertificates": false,
+
+    // Sólo escanear target-project (no la raíz completa)
+    "snyk.scan.implicitProjectFolder": "target-project",
+
+    // Habilitar escaneo automático al abrir el workspace
+    "snyk.scan.onSave": true,
+    "snyk.scan.openIssuesOnDetection": false,
+
+    // Severidad mínima para reportar
+    "snyk.severity.threshold": "medium",
+
+    // Auto-actualizar Snyk CLI si está disponible
+    "snyk.autoUpdateSnykCLI": true,
+
+    // Carpetas a ignorar (defensa en profundidad, por si el plugin
+    // intenta escanear desde la raíz)
+    "snyk.advanced.excludePattern": [
+        "**/node_modules/**",
+        "**/__pycache__/**",
+        "**/.venv/**",
+        "**/backend/**",
+        "**/frontend/**",
+        "**/scripts/**",
+        "**/data/**",
+        "**/docs/**",
+        "**/.github/**",
+        "**/.gitlab/**",
+        "**/dist/**",
+        "**/build/**"
+    ],
+
+    // Configuración de archivos para Snyk
+    "files.exclude": {
+        "**/node_modules": true,
+        "**/__pycache__": true,
+        "**/.venv": true,
+        "**/data/pipeline-runs": false
+    }
+}
