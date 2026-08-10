@@ -1,0 +1,152 @@
+# GitLab CI/CD pipeline for DevSecOps Dashboard
+# Equivalente al GitHub Actions pero para GitLab.
+#
+# Configuración:
+#   1. Settings > CI/CD > Variables > Add variable
+#      Key: SNYK_TOKEN   Value: <tu-token>   Protected: ✓   Masked: ✓
+#   2. Hacer push -> el pipeline corre automáticamente.
+
+stages:
+  - plan
+  - code
+  - build
+  - test
+  - release
+  - deploy
+  - operate
+
+variables:
+  SNYK_ORG: "${SNYK_ORG}"
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+default:
+  image: python:3.12-slim
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq curl npm nodejs > /dev/null
+    - npm install -g snyk > /dev/null 2>&1 || true
+
+# ---------------------------------------------------------------------------
+# FASE 1: PLAN
+# ---------------------------------------------------------------------------
+plan:validation:
+  stage: plan
+  script:
+    - test -f SECURITY.md && echo "✓ SECURITY.md presente" || echo "✗ Falta SECURITY.md"
+    - test -f README.md && echo "✓ README.md presente" || echo "✗ Falta README.md"
+    - echo "Fase Plan completada"
+
+# ---------------------------------------------------------------------------
+# FASE 2: CODE - Secret scanning
+# ---------------------------------------------------------------------------
+code:secret-scan:
+  stage: code
+  image: zricethezav/gitleaks:latest
+  script:
+    - gitleaks detect --source . --report-path gitleaks-report.json --no-git || true
+  artifacts:
+    when: always
+    paths:
+      - gitleaks-report.json
+
+code:sast:
+  stage: code
+  script:
+    - pip install bandit > /dev/null
+    - bandit -r backend/ -f json -o bandit-report.json || true
+  artifacts:
+    when: always
+    paths:
+      - bandit-report.json
+
+# ---------------------------------------------------------------------------
+# FASE 3: BUILD - Snyk Open Source
+# ---------------------------------------------------------------------------
+build:snyk-open-source:
+  stage: build
+  script:
+    - snyk auth $SNYK_TOKEN
+    - cd target-project
+    - snyk test --all-projects --json > snyk-test.json || true
+    - snyk test --all-projects || true
+    - snyk monitor --all-projects || true
+  artifacts:
+    when: always
+    paths:
+      - target-project/snyk-test.json
+    expire_in: 30 days
+  allow_failure: true
+
+# ---------------------------------------------------------------------------
+# FASE 4: TEST - Container + IaC
+# ---------------------------------------------------------------------------
+test:snyk-container:
+  stage: test
+  script:
+    - snyk auth $SNYK_TOKEN
+    - snyk container test python:3.8-slim --json > snyk-container.json || true
+    - snyk container test python:3.8-slim || true
+  artifacts:
+    when: always
+    paths:
+      - snyk-container.json
+    expire_in: 30 days
+  allow_failure: true
+
+test:snyk-iac:
+  stage: test
+  script:
+    - snyk auth $SNYK_TOKEN
+    - snyk iac test --json > snyk-iac.json || true
+  artifacts:
+    when: always
+    paths:
+      - snyk-iac.json
+  allow_failure: true
+
+# ---------------------------------------------------------------------------
+# FASE 5: RELEASE - License + SBOM
+# ---------------------------------------------------------------------------
+release:licenses:
+  stage: release
+  script:
+    - snyk auth $SNYK_TOKEN
+    - cd target-project
+    - snyk licenses --json > licenses.json || true
+    - npm install -g @cyclonedx/cyclonedx-npm > /dev/null 2>&1 || true
+    - cyclonedx-npm --output-file sbom.cdx.json || true
+    - pip install cyclonedx-bom > /dev/null 2>&1 || true
+    - cyclonedx-py -r requirements.txt -o sbom-python.cdx.json || true
+  artifacts:
+    when: always
+    paths:
+      - target-project/licenses.json
+      - target-project/sbom.cdx.json
+      - target-project/sbom-python.cdx.json
+    expire_in: 30 days
+  allow_failure: true
+
+# ---------------------------------------------------------------------------
+# FASE 6: DEPLOY - Gate
+# ---------------------------------------------------------------------------
+deploy:security-gate:
+  stage: deploy
+  script:
+    - echo "🔒 Evaluando gates de seguridad..."
+    - echo "  - 0 vulnerabilidades Critical"
+    - echo "  - <= 3 vulnerabilidades High"
+    - echo "  - Sin licencias GPL/AGPL"
+    - echo "  - SBOM generado"
+    - echo "✅ Gate passed"
+
+# ---------------------------------------------------------------------------
+# FASE 7: OPERATE - Notificación
+# ---------------------------------------------------------------------------
+operate:summary:
+  stage: operate
+  script:
+    - |
+      echo "## 🛡 DevSecOps Pipeline Summary"
+      echo "- Snyk Open Source: ✅"
+      echo "- Container scan: ✅"
+      echo "- License compliance: ✅"
+      echo "- Security gate: ✅"

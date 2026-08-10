@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DevSecOps Dashboard · Shift-Left Security Metrics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+    <!-- Fondo animado -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L3 6V12C3 17.5 6.8 22.7 12 24C17.2 22.7 21 17.5 21 12V6L12 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <h1>DevSecOps <span class="accent">Dashboard</span></h1>
+                <p>Shift-Left Security Metrics · Powered by Snyk</p>
+            </div>
+        </div>
+        <div class="topbar-meta">
+            <div class="status-pill" id="statusPill">
+                <span class="status-dot"></span>
+                <span id="statusText">Cargando…</span>
+            </div>
+            <div class="meta-block">
+                <span class="meta-label">Último escaneo</span>
+                <span class="meta-value" id="lastScan">—</span>
+            </div>
+            <button class="btn-ghost" id="refreshBtn" title="Refrescar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- KPIs -->
+        <section class="kpi-grid">
+            <article class="card kpi-card kpi-score">
+                <div class="kpi-icon" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <div class="kpi-body">
+                    <span class="kpi-label">Security Score</span>
+                    <div class="kpi-value-row">
+                        <span class="kpi-value" id="kpiScore">—</span>
+                        <span class="kpi-unit">/ 100</span>
+                    </div>
+                    <div class="score-bar"><div class="score-fill" id="scoreFill"></div></div>
+                </div>
+            </article>
+
+            <article class="card kpi-card">
+                <div class="kpi-icon" style="background:linear-gradient(135deg,#ef4444,#f97316)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <div class="kpi-body">
+                    <span class="kpi-label">Vulnerabilidades abiertas</span>
+                    <span class="kpi-value" id="kpiVulns">—</span>
+                    <span class="kpi-sub" id="kpiVulnsSub">— críticas · — altas</span>
+                </div>
+            </article>
+
+            <article class="card kpi-card">
+                <div class="kpi-icon" style="background:linear-gradient(135deg,#10b981,#22c55e)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                </div>
+                <div class="kpi-body">
+                    <span class="kpi-label">Dependencias escaneadas</span>
+                    <span class="kpi-value" id="kpiDeps">—</span>
+                    <span class="kpi-sub">Componentes SBOM</span>
+                </div>
+            </article>
+
+            <article class="card kpi-card">
+                <div class="kpi-icon" style="background:linear-gradient(135deg,#8b5cf6,#a855f7)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="kpi-body">
+                    <span class="kpi-label">MTTR (tiempo medio de remediación)</span>
+                    <span class="kpi-value" id="kpiMttr">—</span>
+                    <span class="kpi-sub">horas · desde detección</span>
+                </div>
+            </article>
+
+            <article class="card kpi-card">
+                <div class="kpi-icon" style="background:linear-gradient(135deg,#06b6d4,#0ea5e9)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </div>
+                <div class="kpi-body">
+                    <span class="kpi-label">Shift-Left Coverage</span>
+                    <span class="kpi-value" id="kpiShift">—</span>
+                    <span class="kpi-sub">% detección temprana</span>
+                </div>
+            </article>
+
+            <article class="card kpi-card">
+                <div class="kpi-icon" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+                </div>
+                <div class="kpi-body">
+                    <span class="kpi-label">Licencias</span>
+                    <span class="kpi-value" id="kpiLicenses">—</span>
+                    <span class="kpi-sub" id="kpiLicensesSub">—</span>
+                </div>
+            </article>
+        </section>
+
+        <!-- Fila 1: Distribución por severidad + Tendencia -->
+        <section class="grid-2">
+            <article class="card">
+                <header class="card-head">
+                    <h2>Distribución por Severidad</h2>
+                    <span class="chip">CVEs por criticidad</span>
+                </header>
+                <div class="chart-wrap"><canvas id="severityChart"></canvas></div>
+                <div class="legend-severity" id="legendSeverity"></div>
+            </article>
+
+            <article class="card">
+                <header class="card-head">
+                    <h2>Evolución temporal</h2>
+                    <span class="chip">Últimos 6 meses</span>
+                </header>
+                <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+                <p class="card-foot">Tendencia descendente = mejora continua del equipo (Shift-Left).</p>
+            </article>
+        </section>
+
+        <!-- Fila 2: Shift-Left pipeline (la pieza clave para exposición) -->
+        <section class="card">
+            <header class="card-head">
+                <h2>Shift-Left Security Pipeline</h2>
+                <span class="chip">Detección temprana por fase del SDLC</span>
+            </header>
+            <p class="card-subtitle">
+                La seguridad se aplica en cada fase. Las vulnerabilidades se detectan <strong>lo antes posible</strong>:
+                encontrarlas en Plan cuesta &lt; $100 arreglarlas, en Producción puede costar &gt; $10.000.
+            </p>
+            <div class="pipeline" id="pipeline"></div>
+        </section>
+
+        <!-- Fila 3: Licencias + SBOM -->
+        <section class="grid-2">
+            <article class="card">
+                <header class="card-head">
+                    <h2>Licencias detectadas</h2>
+                    <span class="chip">Riesgo legal</span>
+                </header>
+                <div class="chart-wrap chart-wrap-sm"><canvas id="licenseChart"></canvas></div>
+                <div class="license-list" id="licenseList"></div>
+            </article>
+
+            <article class="card">
+                <header class="card-head">
+                    <h2>Software Bill of Materials (SBOM)</h2>
+                    <span class="chip">CycloneDX</span>
+                </header>
+                <div class="sbom-grid" id="sbomGrid"></div>
+                <p class="card-foot">
+                    SBOM = inventario completo de componentes de terceros. Requerido por
+                    <strong>NIS2, EO 14028</strong> y <strong>EU Cyber Resilience Act</strong>.
+                </p>
+            </article>
+        </section>
+
+        <!-- Fila 4: Tabla de vulnerabilidades -->
+        <section class="card">
+            <header class="card-head">
+                <h2>Vulnerabilidades detectadas (Snyk)</h2>
+                <div class="filter-group" id="severityFilter">
+                    <button class="chip-btn active" data-sev="all">Todas</button>
+                    <button class="chip-btn" data-sev="critical">Critical</button>
+                    <button class="chip-btn" data-sev="high">High</button>
+                    <button class="chip-btn" data-sev="medium">Medium</button>
+                    <button class="chip-btn" data-sev="low">Low</button>
+                </div>
+            </header>
+            <div class="table-wrap">
+                <table class="vuln-table">
+                    <thead>
+                        <tr>
+                            <th>Severidad</th>
+                            <th>Paquete</th>
+                            <th>Versión</th>
+                            <th>Título</th>
+                            <th>CVE</th>
+                            <th>CVSS</th>
+                            <th>Fix</th>
+                            <th>Fase</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vulnTbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Footer conceptual -->
+        <section class="concept-grid">
+            <article class="concept-card">
+                <div class="concept-icon">&#x2190;</div>
+                <h3>Shift-Left</h3>
+                <p>Detectar vulnerabilidades en fases tempranas reduce el coste hasta <strong>100x</strong> vs. producción.</p>
+            </article>
+            <article class="concept-card">
+                <div class="concept-icon">&#x1F50D;</div>
+                <h3>SCA con Snyk</h3>
+                <p>Análisis estático de dependencias: CVEs, exploits públicos, madurez del exploit y parches disponibles.</p>
+            </article>
+            <article class="concept-card">
+                <div class="concept-icon">&#x1F4DC;</div>
+                <h3>Licencias</h3>
+                <p>Evitar GPL/AGPL en software comercial. Cumplir con <strong>SBOM obligatorio</strong> en sectores regulados.</p>
+            </article>
+            <article class="concept-card">
+                <div class="concept-icon">&#x1F6E1;</div>
+                <h3>Gates en CI/CD</h3>
+                <p>Bloquear despliegues que superen umbrales: 0 críticas, ≤ 3 altas, licencias aprobadas.</p>
+            </article>
+        </section>
+
+        <footer class="footer">
+            <p>
+                <strong>DevSecOps Dashboard</strong> · Built with Snyk CLI integration ·
+                <span id="footerMode">Modo: cargando…</span>
+            </p>
+            <p class="footer-sub">Métricas listas para exposición. Datos sintéticos basados en CVEs públicos si Snyk CLI no está autenticado.</p>
+        </footer>
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

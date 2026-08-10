@@ -1,0 +1,61 @@
+# Snyk policy file
+# Define qué vulnerabilidades se ignoran (con justificación) y los gates
+# que deben pasar antes de promover builds.
+#
+# Documentación: https://docs.snyk.io/manage-issues/policies/the-.snyk-file
+
+version: v1.22.1
+
+# Ignorar vulnerabilidades específicas con justificación de negocio
+# (solo ignorar lo que esté documentado y aprobado por seguridad)
+ignore:
+  # Ejemplo: ignorar una vulnerabilidad transitoria de una dependencia indirecta
+  # que está mitigada por otra capa de defensa
+  - id: SNYK-JS-LODASH-590103
+    reason: "Mitigado por WAF + scope limitado. Migración programada en Q3 2024."
+    expires: 2026-12-31T00:00:00.000Z
+    created: 2026-01-15T00:00:00.000Z
+
+# Patch disponible inmediatamente (auto-apply)
+patch:
+  - id: SNYK-JS-JSYAML-1739952
+    reason: "Patch trivial sin breaking changes"
+
+# Configuración de severidad: Snyk fallará el build si encuentra estas
+# severidades por encima del threshold
+severity-threshold:
+  - critical
+  - high
+
+# Configuración general
+# Excluir directorios de análisis (build outputs, vendor, etc.)
+exclude:
+  - "**/node_modules/**"
+  - "**/.venv/**"
+  - "**/__pycache__/**"
+  - "**/dist/**"
+  - "**/build/**"
+  - "**/*.min.js"
+  - "**/data/**"
+
+# Lenguajes a analizar
+language-settings:
+  javascript:
+    # No analizar estos archivos
+    exclude:
+      - "**/*.test.js"
+      - "**/*.spec.js"
+
+# Configuración del lenguaje para monitor (continuous monitoring)
+# Snyk Monitor escucha nuevos CVEs publicados en NVD/GHSA
+monitor-settings:
+  # Frecuencia de monitor: diario
+  schedule:
+    - daily
+
+# Tags para agrupar proyectos en el dashboard de Snyk.io
+tags:
+  - devsecops-dashboard
+  - demo
+  - exposure
+  - team-security
