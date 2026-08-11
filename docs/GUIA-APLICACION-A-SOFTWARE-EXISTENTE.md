@@ -147,14 +147,45 @@ snyk test --html > reporte-vulns.html
 
 ### **Análisis 2 — Licencias**
 
+> ⚠️ **Nota importante:** El comando `snyk licenses` ya **no existe** en versiones nuevas de Snyk CLI. Las licencias ahora se incluyen dentro de `snyk test` con el flag `--include-licenses`.
+
 ```bash
-snyk licenses
+# Forma 1: Incluir licencias en el escaneo de vulnerabilidades
+snyk test --include-licenses
+
+# Forma 2: Generar reporte JSON con TODO (vulns + licencias)
+snyk test --include-licenses --json > reporte-completo.json
+
+# Forma 3: Reporte HTML con licencias visualizadas
+snyk test --include-licenses --html > reporte-completo.html
 ```
 
 **Qué detecta:**
 - ✅ Lista de todas las licencias en tu proyecto
 - ✅ Conteo de paquetes por licencia
 - ✅ Aviso de licencias problemáticas (GPL, AGPL)
+
+**¿Por qué no se ven en la terminal?**
+
+Aunque Snyk detecta las licencias, el modo "humano" de la terminal **NO las imprime** (solo muestra vulnerabilidades). Para verlas tienes 3 opciones:
+
+```bash
+# 1. Verlas en el JSON
+snyk test --include-licenses --json | python3 -c "
+import json, sys
+data = json.load(sys.stdin)
+for lic in data.get('licenses', []):
+    print(f\"  {lic['name']}: {lic['count']} paquetes ({lic['type']})\")
+"
+
+# 2. Verlas en la web (subir el proyecto)
+snyk monitor
+# Luego ir a https://app.snyk.io
+
+# 3. Verlas en HTML
+snyk test --include-licenses --html > reporte.html
+# Abrir reporte.html en el navegador
+```
 
 ### **Análisis 3 — Contenedores Docker**
 
@@ -274,8 +305,15 @@ ls
 snyk test
 # → Output: 16 vulnerabilidades encontradas
 
-# 4. Análisis 2: Licencias
-snyk licenses
+# 4. Análisis 2: Licencias (incluido en el mismo comando)
+snyk test --include-licenses
+# → Las licencias NO se ven en la terminal, están en el JSON:
+snyk test --include-licenses --json | python3 -c "
+import json, sys
+data = json.load(sys.stdin)
+for lic in data.get('licenses', []):
+    print(f\"  {lic['name']}: {lic['count']} paquetes ({lic['type']})\")
+"
 # → Output: 9 MIT, 1 GPL-3.0 (problema)
 
 # 5. Análisis 3: Contenedor (si tiene Dockerfile)
@@ -321,11 +359,24 @@ Crea un archivo `escanear-todo.sh`:
 
 ```bash
 #!/bin/bash
-echo "===== ANÁLISIS 1: Dependencias ====="
+echo "===== ANÁLISIS 1: Dependencias (CVEs) ====="
 snyk test
 echo ""
-echo "===== ANÁLISIS 2: Licencias ====="
-snyk licenses
+echo "===== ANÁLISIS 2: Licencias (incluido en test) ====="
+echo "Las licencias están dentro de snyk test. Para verlas:"
+snyk test --include-licenses --json 2>/dev/null | python3 -c "
+import json, sys
+try:
+    data = json.load(sys.stdin)
+    licenses = data.get('licenses', [])
+    if licenses:
+        for lic in licenses:
+            print(f\"  {lic['name']}: {lic['count']} paquetes ({lic['type']})\")
+    else:
+        print('  No se encontraron datos de licencias')
+except:
+    print('  (Requiere autenticación para ver licencias en JSON)')
+" 2>/dev/null || echo "  (Requiere snyk auth)"
 echo ""
 echo "===== ANÁLISIS 3: Contenedor ====="
 if [ -f Dockerfile ]; then

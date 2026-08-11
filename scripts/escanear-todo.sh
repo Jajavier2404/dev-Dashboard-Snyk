@@ -69,16 +69,35 @@ fi
 echo ""
 
 # ----------------------------------------------------------------------------
-# ANÁLISIS 2: LICENCIAS
+# ANÁLISIS 2: LICENCIAS (incluidas en snyk test --include-licenses)
 # ----------------------------------------------------------------------------
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "${BOLD}  ANÁLISIS 2/5 · LICENCIAS${NC}"
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 
 if [ -f "package.json" ] || [ -f "requirements.txt" ] || [ -f "pom.xml" ]; then
-    snyk licenses --json > "${REPORT_DIR}/02-licenses.json" 2>&1 || true
+    # En Snyk CLI moderno, las licencias se incluyen con --include-licenses
+    # y están dentro del JSON de snyk test
+    snyk test --include-licenses --json > "${REPORT_DIR}/02-licenses.json" 2>&1 || true
+    # Extraer solo la parte de licencias del JSON
+    python3 -c "
+import json
+try:
+    with open('${REPORT_DIR}/02-licenses.json') as f:
+        data = json.load(f)
+    licenses = data.get('licenses', [])
+    with open('${REPORT_DIR}/02-licencias-resumen.json', 'w') as out:
+        json.dump({'licenses': licenses, 'total_packages': sum(l.get('count', 0) for l in licenses)}, out, indent=2)
+    if licenses:
+        print('  Licencias detectadas:')
+        for lic in licenses:
+            print(f\"    • {lic.get('name')}: {lic.get('count')} paquetes ({lic.get('type')})\")
+except Exception as e:
+    print(f'  (No se pudieron procesar las licencias: {e})')
+" 2>/dev/null
     echo -e "${GREEN}✓${NC} Escaneo de licencias completado"
     echo -e "${GRAY}  → ${REPORT_DIR}/02-licenses.json${NC}"
+    echo -e "${GRAY}  → ${REPORT_DIR}/02-licencias-resumen.json (solo licencias)${NC}"
 else
     echo -e "${YELLOW}⊘${NC} No hay manifiestos de dependencias para analizar licencias"
 fi

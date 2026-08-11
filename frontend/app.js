@@ -363,8 +363,8 @@ const SNYK_CATEGORIES = [
         iconBg: 'linear-gradient(135deg,#10b981,#22c55e)',
         title: 'Licencias',
         subtitle: 'License Compliance',
-        cmd: 'snyk licenses',
-        detects: 'MIT, GPL, AGPL, Apache. Riesgo legal por tipo de licencia.',
+        cmd: 'snyk test --include-licenses',
+        detects: 'MIT, GPL, AGPL, Apache. Riesgo legal por tipo de licencia. (En el JSON)',
         inDashboard: true,
     },
     {
