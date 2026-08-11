@@ -405,6 +405,184 @@ chmod +x escanear-todo.sh
 
 ---
 
+## 📊 CÓMO VER TODO EL DETALLE DEL ESCANEO (JSON COMPLETO)
+
+> **Si quieren ver todo lo que Snyk encontró, de forma completa y legible, este es el comando que deben usar.**
+
+El dashboard es un **resumen visual**. Para ver **cada vulnerabilidad con su descripción completa, código de exploit (PoC), CVSS de múltiples fuentes, referencias a GitHub, y la lista exacta de paquetes por licencia**, hay que generar el reporte en JSON.
+
+### **Comando principal (EL QUE DEBEN EJECUTAR):**
+
+```bash
+cd /home/javs/Desktop/Javs/ProyectosPrograming/MovieHub/frontend
+
+# 1. Autenticarse (el token puede haber expirado)
+snyk auth
+
+# 2. Generar el JSON completo (vulns + licencias + dependencias + fix paths)
+snyk test --include-licenses --json > reporte-completo.json
+
+# 3. Verificar que se generó bien (debe pesar > 50KB)
+ls -la reporte-completo.json
+```
+
+### **3 formas de leer el reporte completo:**
+
+#### **Forma 1: Abrir en VS Code (recomendado)**
+
+```bash
+code reporte-completo.json
+```
+
+VS Code formatea el JSON con colores y plegado. Pueden:
+- Expandir/colapsar secciones haciendo click en las flechas
+- Buscar cualquier campo con `Ctrl+F`
+- Leer cada vulnerabilidad con todo su detalle
+
+#### **Forma 2: Generar reporte HTML bonito**
+
+```bash
+snyk test --include-licenses --html > reporte-completo.html
+```
+
+Luego abren `reporte-completo.html` en el navegador. Es **interactivo** — pueden hacer click en cada vulnerabilidad para ver el detalle.
+
+#### **Forma 3: Ver en Snyk.io (con gráficos)**
+
+```bash
+snyk monitor
+```
+
+Esto sube el proyecto a https://app.snyk.io donde ven:
+- ✅ Vulnerabilidades con su descripción
+- ✅ **Licencias visualizadas con gráfico de torta**
+- ✅ Histórico de escaneos
+- ✅ Estadísticas por proyecto
+
+---
+
+### **📋 Qué contiene el JSON completo (todo lo que se puede leer):**
+
+#### **Información del proyecto:**
+
+```json
+{
+  "projectName": "frontend",
+  "org": "javialex2008",
+  "packageManager": "npm",
+  "displayTargetFile": "package-lock.json",
+  "path": "/home/javs/Desktop/Javs/ProyectosPrograming/MovieHub/frontend",
+  "dependencyCount": 61,
+  "uniqueCount": 24
+}
+```
+
+#### **Cada vulnerabilidad con 30+ campos de detalle:**
+
+| Campo | Ejemplo | Qué significa |
+|---|---|---|
+| `id` | `SNYK-JS-TAR-15307072` | ID único de Snyk |
+| `title` | `Directory Traversal` | Tipo de bug |
+| `severity` | `high` | Qué tan grave es |
+| `cvssScore` | `8.4` | Puntuación 0-10 |
+| `cvssDetails` | Array de NVD, Snyk, Red Hat | Scores de múltiples fuentes |
+| `identifiers.CVE` | `["CVE-2026-26960"]` | El CVE público |
+| `identifiers.CWE` | `["CWE-22"]` | Tipo de weakness |
+| `identifiers.GHSA` | `["GHSA-83g3-92jg-28cx"]` | GitHub Security Advisory |
+| `description` | Texto largo | Explicación completa + PoC |
+| `epssDetails` | `{percentile, probability}` | Probabilidad de exploit |
+| `exploitDetails` | Maturity levels | Si hay exploit público |
+| `packageName` | `tar` | Librería afectada |
+| `version` | `7.4.3` | Versión vulnerable |
+| `fixedIn` | `["7.5.8"]` | Versión que arregla |
+| `upgradePath` | Array | Cómo hacer el upgrade |
+| `from` | Array | Dependencias que la usan |
+| `references` | Links | GitHub commits, advisories |
+| `packagePopularityRank` | `99` | Cuán usada es |
+
+#### **Licencias (cada paquete con su tipo):**
+
+```json
+{
+  "licenses": {
+    "MIT": [
+      {"name": "react", "version": "19.1.0"},
+      {"name": "axios", "version": "1.7.9"},
+      ... (35 paquetes)
+    ],
+    "Apache-2.0": [...],
+    "BSD-3-Clause": [...],
+    "GPL-3.0": [...]  // <- si hay, son problemáticas
+  }
+}
+```
+
+---
+
+### **🛠️ Script Python para extraer lo importante del JSON:**
+
+```bash
+# Si quieren ver solo lo esencial del JSON:
+python3 -c "
+import json
+data = json.load(open('reporte-completo.json'))
+
+# Resumen
+print(f'Proyecto: {data.get(\"projectName\")}')
+print(f'Dependencias: {data.get(\"dependencyCount\")}')
+print(f'Vulnerabilidades: {data.get(\"uniqueCount\")}')
+
+# Licencias
+print()
+print('=== LICENCIAS ===')
+for lic_name, packages in data.get('licenses', {}).items():
+    count = len(packages) if isinstance(packages, list) else 0
+    tipo = 'Permisiva ✅' if lic_name in ['MIT','Apache-2.0','BSD-3-Clause','ISC'] else 'Problemática ⚠️'
+    print(f'  {lic_name}: {count} paquetes ({tipo})')
+
+# Vulnerabilidades
+print()
+print('=== VULNERABILIDADES (top 10) ===')
+for v in data.get('vulnerabilities', [])[:10]:
+    cves = v.get('identifiers', {}).get('CVE', [])
+    cve = cves[0] if cves else 'N/A'
+    print(f'  [{v[\"severity\"].upper()}] {v[\"packageName\"]}@{v[\"version\"]}')
+    print(f'    {v[\"title\"]}')
+    print(f'    CVE: {cve} | CVSS: {v.get(\"cvssScore\")} | Fix: {v.get(\"fixedIn\", [\"N/A\"])[0] if v.get(\"fixedIn\") else \"N/A\"}')
+    print()
+"
+```
+
+---
+
+### **📊 Comparación: Dashboard vs JSON completo**
+
+| Aspecto | Dashboard (resumen) | JSON completo |
+|---|---|---|
+| **Vulnerabilidades** | Tabla con 7 columnas | 30+ campos por vuln |
+| **Descripción del bug** | Solo el título | Descripción completa + PoC |
+| **CVSS** | Un número | 4 fuentes (Snyk, NVD, Red Hat, GitHub) |
+| **Referencias** | No tiene | Links a GitHub, advisories, commits |
+| **Exploit details** | No tiene | Si hay PoC público, nivel de madurez |
+| **EPSS** | No tiene | Probabilidad de exploit en producción |
+| **Licencias** | Lista resumida | Cada paquete con su licencia |
+| **Upgrade path** | Solo "fix: X" | Path completo: qué paquete actualizar primero |
+| **Función vulnerable** | No tiene | Función exacta del código |
+| **Disclosure timeline** | No tiene | Cuándo se descubrió, publicó, asignó CVE |
+
+---
+
+### **🎯 Resumen: ¿Qué hacer para ver todo?**
+
+| Si quieres... | Ejecuta... |
+|---|---|
+| Ver resumen rápido | Abre el dashboard en el navegador |
+| Leer el detalle completo en el editor | `snyk test --include-licenses --json > reporte.json && code reporte.json` |
+| Ver un reporte HTML interactivo | `snyk test --include-licenses --html > reporte.html && xdg-open reporte.html` |
+| Ver en la web oficial de Snyk | `snyk monitor` y abrir https://app.snyk.io |
+
+---
+
 ## ❓ PREGUNTAS FRECUENTES
 
 ### **"¿Necesito pagar?"**
@@ -442,4 +620,6 @@ No. Snyk necesita consultar su base de datos en la nube.
 - [ ] Si tiene Dockerfile: ejecuté `snyk container test`
 - [ ] Si tiene Terraform/K8s: ejecuté `snyk iac test`
 - [ ] Ejecuté `snyk code test`
+- [ ] **Generé el JSON completo: `snyk test --include-licenses --json > reporte.json`**
+- [ ] **Abrí el reporte en VS Code o navegador para leer el detalle completo**
 - [ ] Puedo mostrar los resultados en el dashboard o terminal
