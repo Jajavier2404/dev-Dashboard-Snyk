@@ -342,6 +342,79 @@ function renderAll() {
     renderSBOM();
     renderPipeline();
     renderVulnTable();
+    renderSnykCategories();
+}
+
+// ---------- Las 5 categorías de Snyk ----------
+const SNYK_CATEGORIES = [
+    {
+        num: '01',
+        icon: '📦',
+        iconBg: 'linear-gradient(135deg,#06b6d4,#3b82f6)',
+        title: 'Dependencias (SCA)',
+        subtitle: 'Software Composition Analysis',
+        cmd: 'snyk test',
+        detects: 'CVEs en librerías npm, pip, maven. CVSS, exploit maturity, fix disponible.',
+        inDashboard: true,
+    },
+    {
+        num: '02',
+        icon: '⚖️',
+        iconBg: 'linear-gradient(135deg,#10b981,#22c55e)',
+        title: 'Licencias',
+        subtitle: 'License Compliance',
+        cmd: 'snyk licenses',
+        detects: 'MIT, GPL, AGPL, Apache. Riesgo legal por tipo de licencia.',
+        inDashboard: true,
+    },
+    {
+        num: '03',
+        icon: '🐳',
+        iconBg: 'linear-gradient(135deg,#8b5cf6,#a855f7)',
+        title: 'Contenedores',
+        subtitle: 'Container Security',
+        cmd: 'snyk container test <image>',
+        detects: 'CVEs en imágenes Docker, base images desactualizadas, paquetes del OS.',
+        inDashboard: false,
+    },
+    {
+        num: '04',
+        icon: '🏗️',
+        iconBg: 'linear-gradient(135deg,#f59e0b,#fbbf24)',
+        title: 'Infraestructura (IaC)',
+        subtitle: 'Infrastructure as Code',
+        cmd: 'snyk iac test',
+        detects: 'Terraform, Kubernetes, CloudFormation. Buckets públicos, SG abiertos.',
+        inDashboard: false,
+    },
+    {
+        num: '05',
+        icon: '🔍',
+        iconBg: 'linear-gradient(135deg,#ef4444,#f97316)',
+        title: 'Código fuente (SAST)',
+        subtitle: 'Static Application Security Testing',
+        cmd: 'snyk code test',
+        detects: 'SQL injection, XSS, secrets hardcoded, weak crypto en tu código.',
+        inDashboard: false,
+    },
+];
+
+function renderSnykCategories() {
+    const container = $('#snykCategories');
+    if (!container) return;
+    container.innerHTML = SNYK_CATEGORIES.map((c) => `
+        <div class="cat-card ${c.inDashboard ? 'active' : 'inactive'}">
+            <span class="cat-status ${c.inDashboard ? 'in-dashboard' : 'cli-only'}">
+                ${c.inDashboard ? '✓ En dashboard' : '⌨ Solo CLI'}
+            </span>
+            <div class="cat-num">${c.num}</div>
+            <div class="cat-icon" style="background:${c.iconBg}">${c.icon}</div>
+            <div class="cat-title">${c.title}</div>
+            <div class="cat-subtitle">${c.subtitle}</div>
+            <code class="cat-cmd">${c.cmd}</code>
+            <div class="cat-detects"><strong>Detecta:</strong> ${c.detects}</div>
+        </div>
+    `).join('');
 }
 
 // ---------- Boot ----------

@@ -701,6 +701,98 @@ body {
 ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.2); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.35); }
 
+/* ---------- Las 5 categorías de Snyk ---------- */
+.snyk-categories {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-top: 8px;
+}
+@media (max-width: 1100px) { .snyk-categories { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px)  { .snyk-categories { grid-template-columns: 1fr; } }
+
+.cat-card {
+    background: rgba(148, 163, 184, 0.04);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    transition: transform 0.2s, border-color 0.2s;
+    position: relative;
+    overflow: hidden;
+}
+.cat-card:hover { transform: translateY(-3px); }
+.cat-card.active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--accent);
+}
+.cat-card.inactive { opacity: 0.55; }
+
+.cat-num {
+    font-size: 11px;
+    color: var(--text-3);
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+}
+.cat-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: white;
+    margin-bottom: 10px;
+    font-size: 18px;
+}
+.cat-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-1);
+    margin-bottom: 4px;
+}
+.cat-subtitle {
+    font-size: 11px;
+    color: var(--text-2);
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+.cat-cmd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(6, 182, 212, 0.08);
+    padding: 6px 10px;
+    border-radius: 6px;
+    display: block;
+    word-break: break-all;
+    margin-bottom: 8px;
+}
+.cat-detects {
+    font-size: 11px;
+    color: var(--text-3);
+    line-height: 1.5;
+}
+.cat-detects strong { color: var(--text-2); }
+.cat-status {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+}
+.cat-status.in-dashboard { background: rgba(16, 185, 129, 0.15); color: var(--good); }
+.cat-status.cli-only { background: rgba(139, 92, 246, 0.15); color: var(--accent-2); }
+
 /* ---------- Animaciones de entrada ---------- */
 @keyframes fadeUp {
     from { opacity: 0; transform: translateY(8px); }

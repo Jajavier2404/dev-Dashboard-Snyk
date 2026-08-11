@@ -207,6 +207,23 @@
             </div>
         </section>
 
+        <!-- Las 5 cosas que evalúa Snyk -->
+        <section class="card">
+            <header class="card-head">
+                <h2>Las 5 cosas que evalúa Snyk</h2>
+                <span class="chip">Cobertura completa de seguridad</span>
+            </header>
+            <p class="card-subtitle">
+                Snyk analiza <strong>5 categorías</strong> de problemas. Este dashboard muestra 2 (CVEs y licencias).
+                Las otras 3 se ejecutan con <code>snyk container test</code>, <code>snyk iac test</code> y <code>snyk code test</code>.
+            </p>
+            <div class="snyk-categories" id="snykCategories"></div>
+            <p class="card-foot">
+                <strong>Comando para todas:</strong> <code>./scripts/escanear-todo.sh /ruta/a/tu/proyecto</code>
+                — genera 5 reportes JSON en menos de 1 minuto.
+            </p>
+        </section>
+
         <!-- Footer conceptual -->
         <section class="concept-grid">
             <article class="concept-card">
