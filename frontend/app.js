@@ -22,6 +22,8 @@ const state = {
     trend: [],
     sbom: null,
     severityFilter: 'all',
+    vulnPage: 1,
+    vulnPageSize: 20,
 };
 
 // Helpers
@@ -41,14 +43,43 @@ async function fetchJSON(path) {
     return r.json();
 }
 
+async function loadProjects() {
+    try {
+        const data = await fetchJSON('/api/projects');
+        state.projects = data.projects || [];
+        state.activeProject = data.active;
+        renderProjectSwitcher();
+    } catch (e) {
+        console.warn('No se pudieron cargar proyectos:', e);
+    }
+}
+
+async function switchProject(id) {
+    try {
+        const r = await fetch('/api/projects/active', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id }),
+        });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        state.activeProject = id;
+        state.vulnPage = 1;  // reset al cambiar proyecto
+        await loadAll();
+        renderAll();
+    } catch (e) {
+        console.error('Error cambiando de proyecto:', e);
+    }
+}
+
 async function loadAll() {
-    const [summary, vulns, licenses, shiftleft, trend, sbom] = await Promise.all([
+    const [summary, vulns, licenses, shiftleft, trend, sbom, rawScan] = await Promise.all([
         fetchJSON('/api/summary'),
         fetchJSON('/api/vulnerabilities'),
         fetchJSON('/api/licenses'),
         fetchJSON('/api/shiftleft'),
         fetchJSON('/api/trend'),
         fetchJSON('/api/sbom'),
+        fetchJSON('/api/raw-scan'),
     ]);
     state.summary = summary;
     state.vulnerabilities = vulns.items;
@@ -56,6 +87,17 @@ async function loadAll() {
     state.shiftleft = shiftleft.phases;
     state.trend = trend.series;
     state.sbom = sbom;
+    state.rawScan = rawScan;
+    // Modo real: SOLO si el summary dice "real"
+    state.isReal = !!(summary && summary.snyk_status === 'real');
+    const realData = state.isReal && rawScan && rawScan.available && rawScan.raw;
+    state.rawMeta = realData ? {
+        packageManager: rawScan.raw.packageManager || '?',
+        displayTargetFile: rawScan.raw.displayTargetFile || '?',
+        uniqueCount: rawScan.raw.uniqueCount || 0,
+        projectName: rawScan.raw.projectName || summary.project_name,
+    } : null;
+    console.log('[loadAll] isReal =', state.isReal, '| summary.snyk_status =', summary?.snyk_status);
 }
 
 // ---------- Render: Topbar ----------
@@ -89,15 +131,68 @@ function renderKPIs() {
 
     $('#kpiDeps').textContent = fmt(s.dependencies_scanned);
 
-    $('#kpiMttr').textContent = s.mtt_remediate_hours.toFixed(1);
+    // KPIs opcionales: si vienen null (modo real sin dato), se ocultan
+    setKpiVisible('#kpiMttrCard', s.mtt_remediate_hours);
+    if (s.mtt_remediate_hours !== null && s.mtt_remediate_hours !== undefined) {
+        $('#kpiMttr').textContent = Number(s.mtt_remediate_hours).toFixed(1);
+    }
+    setKpiVisible('#kpiShiftCard', s.shift_left_coverage);
+    if (s.shift_left_coverage !== null && s.shift_left_coverage !== undefined) {
+        $('#kpiShift').textContent = `${s.shift_left_coverage}%`;
+    }
+    setKpiVisible('#kpiLicensesCard', s.licenses_total);
+    if (s.licenses_total !== null && s.licenses_total !== undefined) {
+        $('#kpiLicenses').textContent = `${fmt(s.licenses_compliant)}/${fmt(s.licenses_total)}`;
+        const nonCompliant = s.licenses_total - s.licenses_compliant;
+        $('#kpiLicensesSub').textContent = nonCompliant > 0
+            ? `${nonCompliant} restrictivas detectadas`
+            : '100% conformes';
+    }
+}
 
-    $('#kpiShift').textContent = `${s.shift_left_coverage}%`;
+function setKpiVisible(sel, val) {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    const isVisible = val !== null && val !== undefined;
+    el.style.display = isVisible ? '' : 'none';
+}
 
-    $('#kpiLicenses').textContent = `${fmt(s.licenses_compliant)}/${fmt(s.licenses_total)}`;
-    const nonCompliant = s.licenses_total - s.licenses_compliant;
-    $('#kpiLicensesSub').textContent = nonCompliant > 0
-        ? `${nonCompliant} restrictivas detectadas`
-        : '100% conformes';
+// ---------- Switcher de proyectos ----------
+function renderProjectSwitcher() {
+    const container = $('#projectSwitcher');
+    if (!container) return;
+    if (!state.projects || state.projects.length === 0) {
+        container.innerHTML = '';
+        return;
+    }
+    container.innerHTML = state.projects.map((p) => {
+        const sev = p.severity || {};
+        const isActive = p.id === state.activeProject;
+        const sevColor = sev.critical > 0 ? '#ef4444'
+            : sev.high > 0 ? '#f97316'
+            : sev.medium > 0 ? '#eab308' : '#10b981';
+        return `
+            <button class="proj-card ${isActive ? 'active' : ''}" data-id="${p.id}">
+                <div class="proj-header">
+                    <span class="proj-dot" style="background:${sevColor}"></span>
+                    <span class="proj-name">${p.label}</span>
+                    ${isActive ? '<span class="proj-active-tag">ACTIVO</span>' : ''}
+                </div>
+                <div class="proj-meta">
+                    <span>${p.packageManager}</span>
+                    <span>·</span>
+                    <span>${p.vulnerabilities} vulns</span>
+                    <span>·</span>
+                    <span>${p.dependencies} deps</span>
+                </div>
+            </button>
+        `;
+    }).join('');
+
+    // Wire buttons
+    container.querySelectorAll('.proj-card').forEach((btn) => {
+        btn.addEventListener('click', () => switchProject(btn.dataset.id));
+    });
 }
 
 // ---------- Charts ----------
@@ -278,9 +373,10 @@ function renderPipeline() {
     }).join('');
 }
 
-// ---------- Vulnerability table ----------
+// ---------- Vulnerability table (paginado) ----------
 function renderVulnTable() {
     const tbody = $('#vulnTbody');
+    const pager = $('#vulnPager');
     let data = [...state.vulnerabilities];
     if (state.severityFilter !== 'all') {
         data = data.filter((v) => v.severity === state.severityFilter);
@@ -289,10 +385,20 @@ function renderVulnTable() {
 
     if (data.length === 0) {
         tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-3);padding:32px">No hay vulnerabilidades en este filtro</td></tr>`;
+        if (pager) pager.innerHTML = '';
         return;
     }
 
-    tbody.innerHTML = data.map((v) => `
+    const total = data.length;
+    const pageSize = state.vulnPageSize;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    if (state.vulnPage > totalPages) state.vulnPage = totalPages;
+    if (state.vulnPage < 1) state.vulnPage = 1;
+    const start = (state.vulnPage - 1) * pageSize;
+    const end = Math.min(start + pageSize, total);
+    const pageData = data.slice(start, end);
+
+    tbody.innerHTML = pageData.map((v) => `
         <tr>
             <td><span class="sev-badge ${v.severity}">${v.severity}</span></td>
             <td><span class="pkg-name">${v.package}</span></td>
@@ -304,6 +410,32 @@ function renderVulnTable() {
             <td><span class="phase-tag">${v.phase}</span></td>
         </tr>
     `).join('');
+
+    // Paginador
+    if (pager) {
+        const from = start + 1;
+        const to = end;
+        pager.innerHTML = `
+            <div class="pager-info">
+                Mostrando <strong>${from}-${to}</strong> de <strong>${total}</strong> vulnerabilidades
+            </div>
+            <div class="pager-controls">
+                <button class="chip-btn" id="pagerFirst" ${state.vulnPage === 1 ? 'disabled' : ''}>«</button>
+                <button class="chip-btn" id="pagerPrev" ${state.vulnPage === 1 ? 'disabled' : ''}>‹</button>
+                <span class="pager-current">Página ${state.vulnPage} / ${totalPages}</span>
+                <button class="chip-btn" id="pagerNext" ${state.vulnPage === totalPages ? 'disabled' : ''}>›</button>
+                <button class="chip-btn" id="pagerLast" ${state.vulnPage === totalPages ? 'disabled' : ''}>»</button>
+            </div>
+        `;
+        const $first = pager.querySelector('#pagerFirst');
+        const $prev = pager.querySelector('#pagerPrev');
+        const $next = pager.querySelector('#pagerNext');
+        const $last = pager.querySelector('#pagerLast');
+        if ($first) $first.onclick = () => { state.vulnPage = 1; renderVulnTable(); };
+        if ($prev) $prev.onclick = () => { state.vulnPage--; renderVulnTable(); };
+        if ($next) $next.onclick = () => { state.vulnPage++; renderVulnTable(); };
+        if ($last) $last.onclick = () => { state.vulnPage = totalPages; renderVulnTable(); };
+    }
 }
 
 // ---------- Filter wiring ----------
@@ -313,6 +445,7 @@ function wireFilters() {
             document.querySelectorAll('#severityFilter .chip-btn').forEach((b) => b.classList.remove('active'));
             btn.classList.add('active');
             state.severityFilter = btn.dataset.sev;
+            state.vulnPage = 1;  // reset a página 1 al cambiar filtro
             renderVulnTable();
         });
     });
@@ -323,6 +456,7 @@ function wireRefresh() {
         const btn = $('#refreshBtn');
         btn.classList.add('spinning');
         try {
+            await loadProjects();
             await loadAll();
             renderAll();
         } finally {
@@ -333,16 +467,53 @@ function wireRefresh() {
 
 // ---------- Master render ----------
 function renderAll() {
+    renderProjectSwitcher();
     renderStatus();
     renderKPIs();
+    renderEmptyState();  // Oculta secciones que no se pueden llenar con datos reales
     renderSeverityChart();
-    renderTrendChart();
     renderLicenseChart();
     renderLicenseList();
-    renderSBOM();
-    renderPipeline();
     renderVulnTable();
     renderSnykCategories();
+    renderRawScanViewer();   // Visor JSON inferior
+}
+
+// ---------- Ocultar secciones mock cuando hay datos reales ----------
+function hideSection(sel) {
+    const el = document.querySelector(sel);
+    if (el) el.style.display = 'none';
+}
+function showSection(sel) {
+    const el = document.querySelector(sel);
+    if (el) el.style.display = '';
+}
+
+function renderEmptyState() {
+    console.log('[renderEmptyState] state.isReal =', state.isReal,
+                'snyk_status =', state.summary?.snyk_status,
+                'source =', state.rawScan?.source);
+    if (!state.isReal) {
+        // Modo demo: mostrar todo (KPIs sintéticos, trend, SBOM, pipeline)
+        showSection('#trendCard');
+        showSection('#pipelineCard');
+        document.querySelectorAll('#kpiMttrCard, #kpiShiftCard, #kpiLicensesCard').forEach((el) => {
+            el.style.display = '';
+        });
+        document.querySelectorAll('.grid-2').forEach((g) => g.classList.remove('compact'));
+        return;
+    }
+    // Modo real: ocultar trend y pipeline (mock); MANTENER grid de Severidad+Licencias horizontal
+    hideSection('#trendCard');
+    hideSection('#pipelineCard');
+    // Solo aplicar .compact a los grids que contienen tarjetas mock
+    document.querySelectorAll('.grid-2').forEach((g) => {
+        if (g.id === 'trendCard') {
+            g.classList.add('compact');
+        } else {
+            g.classList.remove('compact');
+        }
+    });
 }
 
 // ---------- Las 5 categorías de Snyk ----------
@@ -417,13 +588,150 @@ function renderSnykCategories() {
     `).join('');
 }
 
+// ---------- Visor JSON crudo de Snyk ----------
+function renderRawScanViewer() {
+    const viewer = $('#jsonViewer');
+    const nameEl = $('#currentProjectName');
+    const badge = $('#rawSourceBadge');
+    if (!viewer) return;
+
+    const raw = state.rawScan;
+    if (!raw || !raw.available) {
+        viewer.innerHTML = `<p class="json-empty">No hay escaneo disponible. Conecta Snyk CLI o ejecuta <code>./scripts/escanear-todo.sh</code>.</p>`;
+        return;
+    }
+
+    // Cabecera: nombre del proyecto y fuente
+    const src = raw.source || '?';
+    const srcLabel = src.startsWith('file:') ? `📁 ${src.replace('file:', '')}`
+        : src === 'real' ? '🔴 Snyk CLI en vivo'
+        : '🟣 Datos sintéticos';
+    if (badge) {
+        badge.textContent = `fuente: ${srcLabel}`;
+    }
+    if (nameEl) {
+        const meta = state.rawMeta;
+        const proj = (raw.raw && (raw.raw.projectName || raw.raw.displayTargetFile)) || state.summary.project_name;
+        nameEl.textContent = meta ? `${proj} · ${meta.packageManager} · ${meta.displayTargetFile}` : proj;
+    }
+
+    // Renderizar JSON con formato y colapsable
+    viewer.innerHTML = '';
+    viewer.appendChild(buildJsonNode(raw.raw || {}, 'root', true));
+}
+
+function buildJsonNode(value, key, isRoot = false) {
+    const wrap = document.createElement('div');
+    wrap.className = isRoot ? 'json-root' : 'json-node';
+
+    if (value === null) {
+        wrap.innerHTML = `<span class="json-null">null</span>`;
+        return wrap;
+    }
+    if (Array.isArray(value)) {
+        if (value.length === 0) {
+            wrap.innerHTML = `<span class="json-key">${key}</span>: <span class="json-empty">[]</span>`;
+            return wrap;
+        }
+        const head = document.createElement('div');
+        head.className = 'json-head';
+        head.innerHTML = `
+            <span class="json-toggle">▼</span>
+            <span class="json-key">${escapeHtml(String(key))}</span>
+            <span class="json-meta">[${value.length} items]</span>
+        `;
+        const body = document.createElement('div');
+        body.className = 'json-body';
+        value.forEach((item, i) => {
+            const child = buildJsonNode(item, i, false);
+            body.appendChild(child);
+        });
+        head.onclick = () => {
+            body.classList.toggle('collapsed');
+            head.querySelector('.json-toggle').textContent = body.classList.contains('collapsed') ? '▶' : '▼';
+        };
+        wrap.appendChild(head);
+        wrap.appendChild(body);
+        return wrap;
+    }
+    if (typeof value === 'object') {
+        const keys = Object.keys(value);
+        if (keys.length === 0) {
+            wrap.innerHTML = `<span class="json-key">${escapeHtml(String(key))}</span>: <span class="json-empty">{}</span>`;
+            return wrap;
+        }
+        const head = document.createElement('div');
+        head.className = 'json-head';
+        head.innerHTML = `
+            <span class="json-toggle">▼</span>
+            <span class="json-key">${escapeHtml(String(key))}</span>
+            <span class="json-meta">{${keys.length} keys}</span>
+        `;
+        const body = document.createElement('div');
+        body.className = 'json-body';
+        keys.forEach((k) => {
+            body.appendChild(buildJsonNode(value[k], k, false));
+        });
+        head.onclick = () => {
+            body.classList.toggle('collapsed');
+            head.querySelector('.json-toggle').textContent = body.classList.contains('collapsed') ? '▶' : '▼';
+        };
+        wrap.appendChild(head);
+        wrap.appendChild(body);
+        return wrap;
+    }
+    // Primitivo
+    let cls = 'json-str';
+    if (typeof value === 'number') cls = 'json-num';
+    else if (typeof value === 'boolean') cls = 'json-bool';
+    wrap.innerHTML = `<span class="json-key">${escapeHtml(String(key))}</span>: <span class="${cls}">${escapeHtml(JSON.stringify(value))}</span>`;
+    return wrap;
+}
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ---------- Botones del visor ----------
+function wireRawScanControls() {
+    const btnLoad = $('#btnLoadRawScan');
+    const btnExpand = $('#btnExpandAll');
+    const btnCollapse = $('#btnCollapseAll');
+    const search = $('#jsonSearch');
+
+    if (btnLoad) btnLoad.addEventListener('click', () => renderRawScanViewer());
+
+    if (btnExpand) btnExpand.addEventListener('click', () => {
+        document.querySelectorAll('#jsonViewer .json-body').forEach((b) => {
+            b.classList.remove('collapsed');
+        });
+        document.querySelectorAll('#jsonViewer .json-toggle').forEach((t) => t.textContent = '▼');
+    });
+    if (btnCollapse) btnCollapse.addEventListener('click', () => {
+        document.querySelectorAll('#jsonViewer .json-body').forEach((b) => {
+            b.classList.add('collapsed');
+        });
+        document.querySelectorAll('#jsonViewer .json-toggle').forEach((t) => t.textContent = '▶');
+    });
+
+    if (search) search.addEventListener('input', (e) => {
+        const q = e.target.value.toLowerCase();
+        document.querySelectorAll('#jsonViewer .json-node, #jsonViewer .json-root').forEach((n) => {
+            const text = n.textContent.toLowerCase();
+            n.style.display = (q === '' || text.includes(q)) ? '' : 'none';
+        });
+    });
+}
+
 // ---------- Boot ----------
 (async function main() {
     try {
+        await loadProjects();
         await loadAll();
         renderAll();
         wireFilters();
         wireRefresh();
+        wireRawScanControls();
     } catch (err) {
         console.error('Error cargando datos:', err);
         $('#statusText').textContent = 'Error cargando datos';

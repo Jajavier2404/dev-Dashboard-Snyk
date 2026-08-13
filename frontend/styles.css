@@ -257,9 +257,81 @@ body {
     gap: 16px;
 }
 .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
     gap: 24px;
+}
+/* Cuando se ocultan tarjetas, las visibles se expanden a ancho completo */
+.grid-2.compact {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+.grid-2.compact > article {
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* Switcher de proyectos */
+.project-switcher {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+}
+.proj-card {
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    font-family: inherit;
+    color: inherit;
+}
+.proj-card:hover {
+    border-color: var(--accent);
+    background: rgba(99, 102, 241, 0.06);
+    transform: translateY(-2px);
+}
+.proj-card.active {
+    border-color: var(--accent);
+    background: rgba(99, 102, 241, 0.12);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+.proj-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+.proj-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 8px currentColor;
+}
+.proj-name {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text-1);
+    flex: 1;
+}
+.proj-active-tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    background: var(--accent);
+    color: white;
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+.proj-meta {
+    display: flex;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-3);
+    font-family: 'JetBrains Mono', monospace;
 }
 
 @media (max-width: 1200px) {
@@ -352,6 +424,11 @@ body {
     height: 280px;
 }
 .chart-wrap-sm { height: 200px; }
+
+/* Forzar alineación horizontal en grid-2: ambas tarjetas misma altura */
+.grid-2 > article { display: flex; flex-direction: column; }
+.grid-2 > article .chart-wrap,
+.grid-2 > article .chart-wrap-sm { flex: 1; min-height: 240px; }
 
 /* ---------- Severity legend ---------- */
 .legend-severity {
@@ -792,6 +869,227 @@ body {
 }
 .cat-status.in-dashboard { background: rgba(16, 185, 129, 0.15); color: var(--good); }
 .cat-status.cli-only { background: rgba(139, 92, 246, 0.15); color: var(--accent-2); }
+
+/* ---------- Visor de JSON ---------- */
+.json-controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.json-controls input {
+    flex: 1;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--text-1);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+.json-controls input:focus {
+    border-color: var(--accent);
+}
+
+.json-viewer {
+    background: rgba(5, 8, 22, 0.7);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    max-height: 600px;
+    overflow-y: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+}
+.json-empty {
+    color: var(--text-3);
+    text-align: center;
+    padding: 40px;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Tree node styles */
+.json-node {
+    margin-left: 16px;
+}
+
+/* Visor JSON (renderRawScanViewer) */
+.json-head {
+    cursor: pointer;
+    user-select: none;
+    padding: 2px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.json-head:hover { background: rgba(99, 102, 241, 0.06); }
+.json-toggle {
+    color: var(--accent);
+    font-size: 10px;
+    width: 12px;
+    display: inline-block;
+}
+.json-key { color: #93c5fd; font-weight: 500; }
+.json-meta { color: var(--text-3); font-size: 11px; margin-left: 4px; }
+.json-str { color: #86efac; }
+.json-num { color: #fcd34d; }
+.json-bool { color: #f0abfc; }
+.json-null { color: #94a3b8; font-style: italic; }
+.json-body { margin-left: 14px; border-left: 1px dashed rgba(148,163,184,0.18); padding-left: 8px; }
+.json-body.collapsed { display: none; }
+
+/* Paginador de tabla de vulns */
+.vuln-pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 4px 4px;
+    border-top: 1px solid var(--border);
+    margin-top: 12px;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.pager-info { color: var(--text-3); font-size: 13px; }
+.pager-info strong { color: var(--text-1); }
+.pager-controls { display: flex; align-items: center; gap: 6px; }
+.pager-current {
+    color: var(--text-2);
+    font-size: 13px;
+    padding: 0 8px;
+    font-family: 'JetBrains Mono', monospace;
+}
+.pager-controls .chip-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+.json-key {
+    color: #06b6d4;
+    font-weight: 500;
+}
+.json-string {
+    color: #10b981;
+}
+.json-number {
+    color: #f59e0b;
+}
+.json-boolean {
+    color: #8b5cf6;
+}
+.json-null {
+    color: #64748b;
+    font-style: italic;
+}
+.json-toggle {
+    cursor: pointer;
+    user-select: none;
+    color: var(--text-3);
+    display: inline-block;
+    width: 14px;
+}
+.json-toggle:hover {
+    color: var(--accent);
+}
+.json-bracket {
+    color: var(--text-2);
+}
+.json-comma {
+    color: var(--text-3);
+}
+.json-summary {
+    color: var(--text-3);
+    font-style: italic;
+    margin-left: 4px;
+}
+
+.json-vuln-card {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--border-strong);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    margin: 8px 0;
+    transition: border-color 0.2s;
+}
+.json-vuln-card.critical { border-left-color: var(--critical); }
+.json-vuln-card.high     { border-left-color: var(--high); }
+.json-vuln-card.medium   { border-left-color: var(--medium); }
+.json-vuln-card.low      { border-left-color: var(--low); }
+
+.json-vuln-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-1);
+    margin-bottom: 4px;
+}
+.json-vuln-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.json-vuln-meta strong {
+    color: var(--text-3);
+    font-weight: 500;
+}
+.json-vuln-meta .vuln-fix {
+    color: var(--good);
+    font-weight: 600;
+}
+.json-vuln-desc {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.5;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+}
+.json-vuln-desc code {
+    background: rgba(6, 182, 212, 0.1);
+    color: var(--accent);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+}
+.json-vuln-desc pre {
+    background: rgba(5, 8, 22, 0.6);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px;
+    overflow-x: auto;
+    font-size: 11px;
+    margin: 6px 0;
+}
+
+.json-tab-bar {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+.json-tab {
+    background: transparent;
+    border: none;
+    color: var(--text-2);
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: inherit;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+}
+.json-tab:hover { color: var(--text-1); }
+.json-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+}
 
 /* ---------- Animaciones de entrada ---------- */
 @keyframes fadeUp {

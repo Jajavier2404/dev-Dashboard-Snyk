@@ -51,3 +51,6 @@ sbom-python.cdx.json
 # Logs
 *.log
 /tmp/
+
+# Local config (contiene rutas absolutas del usuario)
+data/current-project.txt

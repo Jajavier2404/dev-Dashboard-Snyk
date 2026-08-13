@@ -84,7 +84,7 @@
                 </div>
             </article>
 
-            <article class="card kpi-card">
+            <article class="card kpi-card" id="kpiMttrCard">
                 <div class="kpi-icon" style="background:linear-gradient(135deg,#8b5cf6,#a855f7)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 </div>
@@ -95,7 +95,7 @@
                 </div>
             </article>
 
-            <article class="card kpi-card">
+            <article class="card kpi-card" id="kpiShiftCard">
                 <div class="kpi-icon" style="background:linear-gradient(135deg,#06b6d4,#0ea5e9)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                 </div>
@@ -106,7 +106,7 @@
                 </div>
             </article>
 
-            <article class="card kpi-card">
+            <article class="card kpi-card" id="kpiLicensesCard">
                 <div class="kpi-icon" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
                 </div>
@@ -116,6 +116,15 @@
                     <span class="kpi-sub" id="kpiLicensesSub">—</span>
                 </div>
             </article>
+        </section>
+
+        <!-- Switcher de proyectos -->
+        <section class="card switcher-card">
+            <header class="card-head">
+                <h2>Proyectos escaneados</h2>
+                <span class="chip">Click para cambiar</span>
+            </header>
+            <div class="project-switcher" id="projectSwitcher"></div>
         </section>
 
         <!-- Fila 1: Distribución por severidad + Tendencia -->
@@ -131,39 +140,25 @@
 
             <article class="card">
                 <header class="card-head">
-                    <h2>Evolución temporal</h2>
-                    <span class="chip">Últimos 6 meses</span>
-                </header>
-                <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
-                <p class="card-foot">Tendencia descendente = mejora continua del equipo (Shift-Left).</p>
-            </article>
-        </section>
-
-        <!-- Fila 2: Shift-Left pipeline (la pieza clave para exposición) -->
-        <section class="card">
-            <header class="card-head">
-                <h2>Shift-Left Security Pipeline</h2>
-                <span class="chip">Detección temprana por fase del SDLC</span>
-            </header>
-            <p class="card-subtitle">
-                La seguridad se aplica en cada fase. Las vulnerabilidades se detectan <strong>lo antes posible</strong>:
-                encontrarlas en Plan cuesta &lt; $100 arreglarlas, en Producción puede costar &gt; $10.000.
-            </p>
-            <div class="pipeline" id="pipeline"></div>
-        </section>
-
-        <!-- Fila 3: Licencias + SBOM -->
-        <section class="grid-2">
-            <article class="card">
-                <header class="card-head">
                     <h2>Licencias detectadas</h2>
                     <span class="chip">Riesgo legal</span>
                 </header>
                 <div class="chart-wrap chart-wrap-sm"><canvas id="licenseChart"></canvas></div>
                 <div class="license-list" id="licenseList"></div>
             </article>
+        </section>
 
+        <!-- Fila 2: Trend (mock, solo demo) -->
+        <section class="grid-2" id="trendCard">
             <article class="card">
+                <header class="card-head">
+                    <h2>Evolución temporal</h2>
+                    <span class="chip">Últimos 6 meses</span>
+                </header>
+                <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+                <p class="card-foot">Tendencia descendente = mejora continua del equipo (Shift-Left).</p>
+            </article>
+            <article class="card" id="sbomCard">
                 <header class="card-head">
                     <h2>Software Bill of Materials (SBOM)</h2>
                     <span class="chip">CycloneDX</span>
@@ -174,6 +169,19 @@
                     <strong>NIS2, EO 14028</strong> y <strong>EU Cyber Resilience Act</strong>.
                 </p>
             </article>
+        </section>
+
+        <!-- Fila 3: Shift-Left pipeline (mock, solo demo) -->
+        <section class="card" id="pipelineCard">
+            <header class="card-head">
+                <h2>Shift-Left Security Pipeline</h2>
+                <span class="chip">Detección temprana por fase del SDLC</span>
+            </header>
+            <p class="card-subtitle">
+                La seguridad se aplica en cada fase. Las vulnerabilidades se detectan <strong>lo antes posible</strong>:
+                encontrarlas en Plan cuesta &lt; $100 arreglarlas, en Producción puede costar &gt; $10.000.
+            </p>
+            <div class="pipeline" id="pipeline"></div>
         </section>
 
         <!-- Fila 4: Tabla de vulnerabilidades -->
@@ -204,6 +212,7 @@
                     </thead>
                     <tbody id="vulnTbody"></tbody>
                 </table>
+                <div class="vuln-pager" id="vulnPager"></div>
             </div>
         </section>
 
@@ -222,6 +231,31 @@
                 <strong>Comando para todas:</strong> <code>./scripts/escanear-todo.sh /ruta/a/tu/proyecto</code>
                 — genera 5 reportes JSON en menos de 1 minuto.
             </p>
+        </section>
+
+        <!-- Visor del JSON completo de Snyk -->
+        <section class="card" id="jsonViewerSection">
+            <header class="card-head">
+                <h2>Visor del JSON completo de Snyk</h2>
+                <div class="filter-group">
+                    <button class="chip-btn active" id="btnLoadRawScan">🔄 Cargar JSON de Snyk</button>
+                    <button class="chip-btn" id="btnExpandAll">Expandir todo</button>
+                    <button class="chip-btn" id="btnCollapseAll">Colapsar todo</button>
+                </div>
+            </header>
+            <p class="card-subtitle">
+                Aquí ves el JSON <strong>completo y crudo</strong> que devuelve Snyk.
+                Cada vulnerabilidad tiene: descripción larga, código de exploit (PoC), CVSS de múltiples fuentes, EPSS, referencias a GitHub, y más.
+                <br><br>
+                <strong>Proyecto actual:</strong> <code id="currentProjectName">cargando…</code>
+                <span id="rawSourceBadge" class="chip">fuente: ?</span>
+            </p>
+            <div class="json-controls">
+                <input type="text" id="jsonSearch" placeholder="Buscar en el JSON (ej: 'tar', 'CVE', 'Critical')…" />
+            </div>
+            <div class="json-viewer" id="jsonViewer">
+                <p class="json-empty">Haz click en "Cargar JSON de Snyk" para ver el reporte completo</p>
+            </div>
         </section>
 
         <!-- Footer conceptual -->

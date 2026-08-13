@@ -1,0 +1,589 @@
+{
+  "vulnerabilities": [
+    {
+      "id": "SNYK-PYTHON-ECDSA-6184115",
+      "title": "Timing Attack",
+      "CVSSv3": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "credit": [
+        "Hubert Kario"
+      ],
+      "semver": {
+        "vulnerable": [
+          "[0,]"
+        ]
+      },
+      "exploit": "Not Defined",
+      "fixedIn": [],
+      "patches": [],
+      "insights": {
+        "triageAdvice": null
+      },
+      "language": "python",
+      "severity": "high",
+      "cvssScore": 7.4,
+      "functions": [],
+      "malicious": false,
+      "isDisputed": false,
+      "moduleName": "ecdsa",
+      "references": [
+        {
+          "url": "https://github.com/tlsfuzzer/python-ecdsa/blob/master/SECURITY.md",
+          "title": "Additional Information"
+        },
+        {
+          "url": "https://minerva.crocs.fi.muni.cz/",
+          "title": "Additional Information"
+        },
+        {
+          "url": "https://securitypitfalls.wordpress.com/2018/08/03/constant-time-compare-in-python/",
+          "title": "Additional Information"
+        }
+      ],
+      "cvssDetails": [
+        {
+          "assigner": "Red Hat",
+          "severity": "high",
+          "cvssV3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "cvssV3BaseScore": 7.4,
+          "modificationTime": "2024-03-11T09:49:56.639490Z"
+        },
+        {
+          "assigner": "NVD",
+          "severity": "high",
+          "cvssV3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "cvssV3BaseScore": 7.4,
+          "modificationTime": "2024-03-11T09:51:23.821976Z"
+        }
+      ],
+      "cvssSources": [
+        {
+          "type": "primary",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "assigner": "Snyk",
+          "severity": "high",
+          "baseScore": 7.4,
+          "cvssVersion": "3.1",
+          "modificationTime": "2026-07-28T02:00:40.550557Z"
+        },
+        {
+          "type": "secondary",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "assigner": "Red Hat",
+          "severity": "high",
+          "baseScore": 7.4,
+          "cvssVersion": "3.1",
+          "modificationTime": "2024-03-11T09:49:56.639490Z"
+        },
+        {
+          "type": "secondary",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "assigner": "NVD",
+          "severity": "high",
+          "baseScore": 7.4,
+          "cvssVersion": "3.1",
+          "modificationTime": "2024-03-11T09:51:23.821976Z"
+        }
+      ],
+      "description": "## Overview\n[ecdsa](https://pypi.org/project/ecdsa/) is an easy-to-use implementation of ECDSA cryptography (Elliptic Curve Digital Signature Algorithm), implemented purely in Python, released under the MIT license.\n\nAffected versions of this package are vulnerable to Timing Attack via the `sign_digest` API function. An attacker can leak the internal nonce which may allow for private key discovery by timing signatures.\r\n\r\n**Notes:**\r\n\r\n1) This library was not designed with security in mind. If you are processing data that needs to be protected we suggest you use a quality wrapper around OpenSSL. `pyca/cryptography` is one example of such a wrapper\r\n\r\n2) That means both `ECDSA` signatures, key generation and `ECDH` operations are affected. `ECDSA` signature verification is unaffected.\r\n\r\n3) The maintainers don't plan to release a fix to this vulnerability.\n## Remediation\nThere is no fixed version for `ecdsa`.\n\n## References\n- [Additional Information](https://github.com/tlsfuzzer/python-ecdsa/blob/master/SECURITY.md)\n- [Additional Information](https://minerva.crocs.fi.muni.cz/)\n- [Additional Information](https://securitypitfalls.wordpress.com/2018/08/03/constant-time-compare-in-python/)\n",
+      "epssDetails": {
+        "percentile": "0.58737",
+        "probability": "0.00985",
+        "modelVersion": "v2026.06.15"
+      },
+      "identifiers": {
+        "CVE": [
+          "CVE-2024-23342"
+        ],
+        "CWE": [
+          "CWE-208"
+        ],
+        "GHSA": [
+          "GHSA-wj6h-64fc-37mp"
+        ]
+      },
+      "packageName": "ecdsa",
+      "proprietary": false,
+      "creationTime": "2024-01-23T07:39:00.520002Z",
+      "functions_new": [],
+      "alternativeIds": [],
+      "disclosureTime": "2024-01-22T21:35:27Z",
+      "exploitDetails": {
+        "sources": [],
+        "maturityLevels": [
+          {
+            "type": "secondary",
+            "level": "Not Defined",
+            "format": "CVSSv3"
+          },
+          {
+            "type": "primary",
+            "level": "Not Defined",
+            "format": "CVSSv4"
+          }
+        ]
+      },
+      "packageManager": "pip",
+      "publicationTime": "2024-01-23T07:44:20.369188Z",
+      "severityBasedOn": "CVSS",
+      "modificationTime": "2026-07-28T02:00:40.550557Z",
+      "socialTrendAlert": false,
+      "severityWithCritical": "high",
+      "from": [
+        "backend@0.0.0",
+        "python-jose@3.5.0",
+        "ecdsa@0.19.2"
+      ],
+      "upgradePath": [],
+      "isUpgradable": false,
+      "isPatchable": false,
+      "name": "ecdsa",
+      "version": "0.19.2"
+    },
+    {
+      "id": "SNYK-PYTHON-ECDSA-6219992",
+      "title": "Missing Encryption of Sensitive Data",
+      "CVSSv3": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "credit": [
+        "Unknown"
+      ],
+      "semver": {
+        "vulnerable": [
+          "[0,]"
+        ]
+      },
+      "exploit": "Not Defined",
+      "fixedIn": [],
+      "patches": [],
+      "insights": {
+        "triageAdvice": null
+      },
+      "language": "python",
+      "severity": "high",
+      "cvssScore": 7.4,
+      "functions": [],
+      "malicious": false,
+      "isDisputed": false,
+      "moduleName": "ecdsa",
+      "references": [
+        {
+          "url": "https://github.com/tlsfuzzer/python-ecdsa/blob/0d5a38ca8ada5f2fec67904236f563f562b402d4/SECURITY.md?plain=1%23L32",
+          "title": "Vulnerable Code"
+        }
+      ],
+      "cvssDetails": [],
+      "cvssSources": [
+        {
+          "type": "primary",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "assigner": "Snyk",
+          "severity": "high",
+          "baseScore": 7.4,
+          "cvssVersion": "3.1",
+          "modificationTime": "2026-05-21T02:01:28.784262Z"
+        }
+      ],
+      "description": "## Overview\n[ecdsa](https://pypi.org/project/ecdsa/) is an easy-to-use implementation of ECDSA cryptography (Elliptic Curve Digital Signature Algorithm), implemented purely in Python, released under the MIT license.\n\nAffected versions of this package are vulnerable to Missing Encryption of Sensitive Data due to insufficient protection. For a sophisticated attacker observing just one operation with a private key will be sufficient to completely reconstruct the private key.\r\n\r\n**Note:**\r\nFixes for side-channel vulnerabilities will not be developed.\n## Remediation\nThere is no fixed version for `ecdsa`.\n\n## References\n- [Vulnerable Code](https://github.com/tlsfuzzer/python-ecdsa/blob/0d5a38ca8ada5f2fec67904236f563f562b402d4/SECURITY.md?plain=1#L32)\n",
+      "epssDetails": null,
+      "identifiers": {
+        "CVE": [],
+        "CWE": [
+          "CWE-311"
+        ],
+        "PVE": [
+          "PVE-2024-64396"
+        ]
+      },
+      "packageName": "ecdsa",
+      "proprietary": false,
+      "creationTime": "2024-02-01T09:40:50.072457Z",
+      "functions_new": [],
+      "alternativeIds": [],
+      "disclosureTime": "2024-02-01T06:31:41Z",
+      "exploitDetails": {
+        "sources": [],
+        "maturityLevels": [
+          {
+            "type": "secondary",
+            "level": "Not Defined",
+            "format": "CVSSv3"
+          },
+          {
+            "type": "primary",
+            "level": "Not Defined",
+            "format": "CVSSv4"
+          }
+        ]
+      },
+      "packageManager": "pip",
+      "publicationTime": "2024-02-01T13:34:05.874629Z",
+      "severityBasedOn": "CVSS",
+      "modificationTime": "2026-05-21T02:01:28.784262Z",
+      "socialTrendAlert": false,
+      "severityWithCritical": "high",
+      "from": [
+        "backend@0.0.0",
+        "python-jose@3.5.0",
+        "ecdsa@0.19.2"
+      ],
+      "upgradePath": [],
+      "isUpgradable": false,
+      "isPatchable": false,
+      "name": "ecdsa",
+      "version": "0.19.2"
+    }
+  ],
+  "ok": false,
+  "dependencyCount": 24,
+  "org": "javialex2008",
+  "policy": "# Snyk (https://snyk.io) policy file, patches or ignores known vulnerabilities.\nversion: v1.25.1\nignore: {}\npatch: {}\n",
+  "isPrivate": true,
+  "licensesPolicy": {
+    "severities": {},
+    "orgLicenseRules": {
+      "AGPL-1.0": {
+        "licenseType": "AGPL-1.0",
+        "severity": "high",
+        "instructions": ""
+      },
+      "AGPL-3.0": {
+        "licenseType": "AGPL-3.0",
+        "severity": "high",
+        "instructions": ""
+      },
+      "Artistic-1.0": {
+        "licenseType": "Artistic-1.0",
+        "severity": "medium",
+        "instructions": ""
+      },
+      "Artistic-2.0": {
+        "licenseType": "Artistic-2.0",
+        "severity": "medium",
+        "instructions": ""
+      },
+      "CDDL-1.0": {
+        "licenseType": "CDDL-1.0",
+        "severity": "medium",
+        "instructions": ""
+      },
+      "CPOL-1.02": {
+        "licenseType": "CPOL-1.02",
+        "severity": "high",
+        "instructions": ""
+      },
+      "EPL-1.0": {
+        "licenseType": "EPL-1.0",
+        "severity": "medium",
+        "instructions": ""
+      },
+      "GPL-2.0": {
+        "licenseType": "GPL-2.0",
+        "severity": "high",
+        "instructions": ""
+      },
+      "GPL-3.0": {
+        "licenseType": "GPL-3.0",
+        "severity": "high",
+        "instructions": ""
+      },
+      "LGPL-2.0": {
+        "licenseType": "LGPL-2.0",
+        "severity": "medium",
+        "instructions": ""
+      },
+      "LGPL-2.1": {
+        "licenseType": "LGPL-2.1",
+        "severity": "medium",
+        "instructions": ""
+      },
+      "LGPL-3.0": {
+        "licenseType": "LGPL-3.0",
+        "severity": "medium",
+        "instructions": ""
+      },
+      "MPL-1.1": {
+        "licenseType": "MPL-1.1",
+        "severity": "medium",
+        "instructions": ""
+      },
+      "MPL-2.0": {
+        "licenseType": "MPL-2.0",
+        "severity": "medium",
+        "instructions": ""
+      },
+      "MS-RL": {
+        "licenseType": "MS-RL",
+        "severity": "medium",
+        "instructions": ""
+      },
+      "SimPL-2.0": {
+        "licenseType": "SimPL-2.0",
+        "severity": "high",
+        "instructions": ""
+      }
+    }
+  },
+  "packageManager": "pip",
+  "ignoreSettings": {
+    "adminOnly": false,
+    "reasonRequired": false,
+    "disregardFilesystemIgnores": false,
+    "autoApproveIgnores": false,
+    "approvalWorkflowEnabled": false
+  },
+  "summary": "2 vulnerable dependency paths",
+  "remediation": {
+    "unresolved": [
+      {
+        "id": "SNYK-PYTHON-ECDSA-6184115",
+        "title": "Timing Attack",
+        "CVSSv3": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+        "credit": [
+          "Hubert Kario"
+        ],
+        "semver": {
+          "vulnerable": [
+            "[0,]"
+          ]
+        },
+        "exploit": "Not Defined",
+        "fixedIn": [],
+        "patches": [],
+        "insights": {
+          "triageAdvice": null
+        },
+        "language": "python",
+        "severity": "high",
+        "cvssScore": 7.4,
+        "functions": [],
+        "malicious": false,
+        "isDisputed": false,
+        "moduleName": "ecdsa",
+        "references": [
+          {
+            "url": "https://github.com/tlsfuzzer/python-ecdsa/blob/master/SECURITY.md",
+            "title": "Additional Information"
+          },
+          {
+            "url": "https://minerva.crocs.fi.muni.cz/",
+            "title": "Additional Information"
+          },
+          {
+            "url": "https://securitypitfalls.wordpress.com/2018/08/03/constant-time-compare-in-python/",
+            "title": "Additional Information"
+          }
+        ],
+        "cvssDetails": [
+          {
+            "assigner": "Red Hat",
+            "severity": "high",
+            "cvssV3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+            "cvssV3BaseScore": 7.4,
+            "modificationTime": "2024-03-11T09:49:56.639490Z"
+          },
+          {
+            "assigner": "NVD",
+            "severity": "high",
+            "cvssV3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+            "cvssV3BaseScore": 7.4,
+            "modificationTime": "2024-03-11T09:51:23.821976Z"
+          }
+        ],
+        "cvssSources": [
+          {
+            "type": "primary",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+            "assigner": "Snyk",
+            "severity": "high",
+            "baseScore": 7.4,
+            "cvssVersion": "3.1",
+            "modificationTime": "2026-07-28T02:00:40.550557Z"
+          },
+          {
+            "type": "secondary",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+            "assigner": "Red Hat",
+            "severity": "high",
+            "baseScore": 7.4,
+            "cvssVersion": "3.1",
+            "modificationTime": "2024-03-11T09:49:56.639490Z"
+          },
+          {
+            "type": "secondary",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+            "assigner": "NVD",
+            "severity": "high",
+            "baseScore": 7.4,
+            "cvssVersion": "3.1",
+            "modificationTime": "2024-03-11T09:51:23.821976Z"
+          }
+        ],
+        "description": "## Overview\n[ecdsa](https://pypi.org/project/ecdsa/) is an easy-to-use implementation of ECDSA cryptography (Elliptic Curve Digital Signature Algorithm), implemented purely in Python, released under the MIT license.\n\nAffected versions of this package are vulnerable to Timing Attack via the `sign_digest` API function. An attacker can leak the internal nonce which may allow for private key discovery by timing signatures.\r\n\r\n**Notes:**\r\n\r\n1) This library was not designed with security in mind. If you are processing data that needs to be protected we suggest you use a quality wrapper around OpenSSL. `pyca/cryptography` is one example of such a wrapper\r\n\r\n2) That means both `ECDSA` signatures, key generation and `ECDH` operations are affected. `ECDSA` signature verification is unaffected.\r\n\r\n3) The maintainers don't plan to release a fix to this vulnerability.\n## Remediation\nThere is no fixed version for `ecdsa`.\n\n## References\n- [Additional Information](https://github.com/tlsfuzzer/python-ecdsa/blob/master/SECURITY.md)\n- [Additional Information](https://minerva.crocs.fi.muni.cz/)\n- [Additional Information](https://securitypitfalls.wordpress.com/2018/08/03/constant-time-compare-in-python/)\n",
+        "epssDetails": {
+          "percentile": "0.58737",
+          "probability": "0.00985",
+          "modelVersion": "v2026.06.15"
+        },
+        "identifiers": {
+          "CVE": [
+            "CVE-2024-23342"
+          ],
+          "CWE": [
+            "CWE-208"
+          ],
+          "GHSA": [
+            "GHSA-wj6h-64fc-37mp"
+          ]
+        },
+        "packageName": "ecdsa",
+        "proprietary": false,
+        "creationTime": "2024-01-23T07:39:00.520002Z",
+        "functions_new": [],
+        "alternativeIds": [],
+        "disclosureTime": "2024-01-22T21:35:27Z",
+        "exploitDetails": {
+          "sources": [],
+          "maturityLevels": [
+            {
+              "type": "secondary",
+              "level": "Not Defined",
+              "format": "CVSSv3"
+            },
+            {
+              "type": "primary",
+              "level": "Not Defined",
+              "format": "CVSSv4"
+            }
+          ]
+        },
+        "packageManager": "pip",
+        "publicationTime": "2024-01-23T07:44:20.369188Z",
+        "severityBasedOn": "CVSS",
+        "modificationTime": "2026-07-28T02:00:40.550557Z",
+        "socialTrendAlert": false,
+        "packagePopularityRank": 99,
+        "from": [
+          "backend@0.0.0",
+          "python-jose@3.5.0",
+          "ecdsa@0.19.2"
+        ],
+        "upgradePath": [],
+        "isUpgradable": false,
+        "isPatchable": false,
+        "isPinnable": false,
+        "isRuntime": false,
+        "name": "ecdsa",
+        "version": "0.19.2",
+        "severityWithCritical": "high"
+      },
+      {
+        "id": "SNYK-PYTHON-ECDSA-6219992",
+        "title": "Missing Encryption of Sensitive Data",
+        "CVSSv3": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+        "credit": [
+          "Unknown"
+        ],
+        "semver": {
+          "vulnerable": [
+            "[0,]"
+          ]
+        },
+        "exploit": "Not Defined",
+        "fixedIn": [],
+        "patches": [],
+        "insights": {
+          "triageAdvice": null
+        },
+        "language": "python",
+        "severity": "high",
+        "cvssScore": 7.4,
+        "functions": [],
+        "malicious": false,
+        "isDisputed": false,
+        "moduleName": "ecdsa",
+        "references": [
+          {
+            "url": "https://github.com/tlsfuzzer/python-ecdsa/blob/0d5a38ca8ada5f2fec67904236f563f562b402d4/SECURITY.md?plain=1%23L32",
+            "title": "Vulnerable Code"
+          }
+        ],
+        "cvssDetails": [],
+        "cvssSources": [
+          {
+            "type": "primary",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+            "assigner": "Snyk",
+            "severity": "high",
+            "baseScore": 7.4,
+            "cvssVersion": "3.1",
+            "modificationTime": "2026-05-21T02:01:28.784262Z"
+          }
+        ],
+        "description": "## Overview\n[ecdsa](https://pypi.org/project/ecdsa/) is an easy-to-use implementation of ECDSA cryptography (Elliptic Curve Digital Signature Algorithm), implemented purely in Python, released under the MIT license.\n\nAffected versions of this package are vulnerable to Missing Encryption of Sensitive Data due to insufficient protection. For a sophisticated attacker observing just one operation with a private key will be sufficient to completely reconstruct the private key.\r\n\r\n**Note:**\r\nFixes for side-channel vulnerabilities will not be developed.\n## Remediation\nThere is no fixed version for `ecdsa`.\n\n## References\n- [Vulnerable Code](https://github.com/tlsfuzzer/python-ecdsa/blob/0d5a38ca8ada5f2fec67904236f563f562b402d4/SECURITY.md?plain=1#L32)\n",
+        "epssDetails": null,
+        "identifiers": {
+          "CVE": [],
+          "CWE": [
+            "CWE-311"
+          ],
+          "PVE": [
+            "PVE-2024-64396"
+          ]
+        },
+        "packageName": "ecdsa",
+        "proprietary": false,
+        "creationTime": "2024-02-01T09:40:50.072457Z",
+        "functions_new": [],
+        "alternativeIds": [],
+        "disclosureTime": "2024-02-01T06:31:41Z",
+        "exploitDetails": {
+          "sources": [],
+          "maturityLevels": [
+            {
+              "type": "secondary",
+              "level": "Not Defined",
+              "format": "CVSSv3"
+            },
+            {
+              "type": "primary",
+              "level": "Not Defined",
+              "format": "CVSSv4"
+            }
+          ]
+        },
+        "packageManager": "pip",
+        "publicationTime": "2024-02-01T13:34:05.874629Z",
+        "severityBasedOn": "CVSS",
+        "modificationTime": "2026-05-21T02:01:28.784262Z",
+        "socialTrendAlert": false,
+        "packagePopularityRank": 99,
+        "from": [
+          "backend@0.0.0",
+          "python-jose@3.5.0",
+          "ecdsa@0.19.2"
+        ],
+        "upgradePath": [],
+        "isUpgradable": false,
+        "isPatchable": false,
+        "isPinnable": false,
+        "isRuntime": false,
+        "name": "ecdsa",
+        "version": "0.19.2",
+        "severityWithCritical": "high"
+      }
+    ],
+    "upgrade": {},
+    "patch": {},
+    "ignore": {},
+    "pin": {}
+  },
+  "filesystemPolicy": false,
+  "filtered": {
+    "ignore": [],
+    "patch": []
+  },
+  "uniqueCount": 2,
+  "projectName": "backend",
+  "displayTargetFile": "requirements.txt",
+  "hasUnknownVersions": false,
+  "path": "/home/javs/Desktop/Javs/ProyectosPrograming/MovieHub/backend"
+}
